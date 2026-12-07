@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meklē</title>
+  <link rel="icon" type="image/png" href="/assets/icon.png" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-logo" src="/assets/icon.png" alt="Meklē" />
+        <div class="brand-text">
+          <h1>Meklē</h1>
+          <span class="brand-sub">Local Semantic Search</span>
+        </div>
+      </div>
+
+      <div class="index-pill" id="indexPill">
+        <span class="index-dot" id="indexDot"></span>
+        <span id="indexPillText">0 files indexed</span>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="btn btn-ghost btn-sm" id="tourTriggerBtn" title="Quick tutorial">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+          Guide
+        </button>
+        <button class="btn btn-secondary btn-sm" id="settingsToggleBtn">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+          Settings
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Centered Stage -->
+    <main class="workspace">
+      <div class="container">
+        <!-- Live Indexing Progress Bar (only shown while indexing) -->
+        <div class="progress-banner" id="progressBanner" hidden>
+          <div class="progress-top">
+            <span id="progressStage">Indexing…</span>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span id="progressFile" class="progress-file"></span>
+              <button class="btn btn-text btn-xs" id="stopIndexBtn">Stop</button>
+            </div>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+
+        <!-- Spotlight Search Bar -->
+        <section class="search-section" id="searchSection">
+          <div class="search-box">
+            <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input
+              type="text"
+              id="searchInput"
+              placeholder="Search your PDFs, notes, and code by meaning…"
+              autocomplete="off"
+              autofocus
+            />
+            <button class="btn btn-primary btn-sm" id="searchBtn">Search</button>
+          </div>
+
+          <div class="filter-row">
+            <div class="filter-pills" id="filterPills">
+              <button class="filter-pill active" data-cat="all">All</button>
+              <button class="filter-pill" data-cat="pdf">PDFs</button>
+              <button class="filter-pill" data-cat="doc">Docs &amp; Notes</button>
+              <button class="filter-pill" data-cat="code">Code</button>
+            </div>
+            <span class="result-meta" id="resultMeta"></span>
+          </div>
+        </section>
+
+        <!-- Empty State (no folders added yet) -->
+        <section class="empty-card" id="emptyFoldersCard" hidden>
+          <div class="empty-icon-wrap" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+          </div>
+          <h2>Choose folders to search</h2>
+          <p>Add your Documents, Notes, or Projects folder. Meklē indexes PDFs, Word docs, Markdown, and code 100% offline.</p>
+          <button class="btn btn-primary" id="emptyAddFolderBtn">+ Add Folder</button>
+        </section>
+
+        <!-- Results List -->
+        <section class="results-list" id="resultsList"></section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Slide-Over Settings Drawer -->
+  <div class="drawer-backdrop" id="settingsBackdrop" hidden></div>
+  <aside class="settings-drawer" id="settingsDrawer" hidden>
+    <div class="drawer-header">
+      <div>
+        <h2>Settings</h2>
+        <p class="drawer-sub">Indexed folders &amp; local AI index</p>
+      </div>
+      <button class="btn btn-ghost btn-sm icon-only" id="closeSettingsBtn" aria-label="Close">✕</button>
+    </div>
+
+    <div class="drawer-body">
+      <div class="drawer-section">
+        <h3>Indexed Folders</h3>
+        <p class="helper-text">Meklē searches inside PDFs, DOCX, Markdown, text, and code files in these folders.</p>
+        <div class="folders-list" id="foldersList"></div>
+        <button class="btn btn-primary btn-sm" id="addFolderBtn" style="width: 100%; margin-top: 10px;">
+          + Add Folder
+        </button>
+      </div>
+
+      <div class="drawer-section">
+        <h3>File Types</h3>
+        <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer;margin-bottom:6px;">
+          <input type="checkbox" id="includeCodeCheck" style="accent-color:#0a0a0a;width:14px;height:14px;" />
+          <span>Also index code, Markdown (.md) &amp; CSV files</span>
+        </label>
+        <p class="helper-text">Off by default so only your PDFs, Word docs, and text notes are indexed.</p>
+      </div>
+
+      <div class="drawer-section">
+        <h3>Index Maintenance</h3>
+        <p class="helper-text" id="indexStatsDetail">0 files · 0 text chunks stored locally in SQLite.</p>
+        <div class="drawer-btn-row">
+          <button class="btn btn-secondary btn-sm" id="scanNewBtn">Scan Changes</button>
+          <button class="btn btn-ghost btn-sm" id="rebuildBtn">Full Rebuild</button>
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <h3>Privacy</h3>
+        <p class="helper-text">
+          Everything runs 100% locally on your CPU using an ONNX embedding model + SQLite FTS5. Your files never leave your computer.
+        </p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Classic Step-by-Step Tutorial -->
+  <div class="tour-backdrop" id="tourBackdrop" hidden>
+    <div class="tour-spotlight" id="tourSpotlight" hidden></div>
+    <div class="tour-card" role="dialog" aria-modal="true">
+      <div class="tour-top">
+        <span class="tour-step-badge" id="tourStepBadge">Step 1 of 3</span>
+        <button class="btn btn-text btn-xs" id="tourSkipBtn">Skip</button>
+      </div>
+      <h3 class="tour-title" id="tourTitle"></h3>
+      <p class="tour-desc" id="tourDesc"></p>
+      <div class="tour-footer">
+        <div class="tour-dots" id="tourDots"></div>
+        <div class="tour-nav">
+          <button class="btn btn-secondary btn-sm" id="tourBackBtn" hidden>Back</button>
+          <button class="btn btn-primary btn-sm" id="tourNextBtn">Next</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

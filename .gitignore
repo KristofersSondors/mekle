@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+mekle.db
+mekle.log
+config.json
+.DS_Store
+Thumbs.db
+dist/
+build/
+*.spec
